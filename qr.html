@@ -299,10 +299,10 @@ footer { text-align: center; font-style: italic; color: var(--caramel); font-siz
         <fieldset class="feld">
           <legend>Farbe des Codes</legend>
           <div class="wahl">
-            <label class="karte-wahl"><input type="radio" name="farbe" value="karamell"><span class="farbpunkt" style="background:#83603f" aria-hidden="true"></span><span class="k-titel">Karamell</span><span class="k-sub">passend zur Karte</span></label>
-            <label class="karte-wahl"><input type="radio" name="farbe" value="schwarz" checked><span class="farbpunkt" style="background:#000000" aria-hidden="true"></span><span class="k-titel">Schwarz</span><span class="k-sub">klassisch</span></label>
+            <label class="karte-wahl"><input type="radio" name="farbe" value="karamell" checked><span class="farbpunkt" style="background:#855433" aria-hidden="true"></span><span class="k-titel">Karamell</span><span class="k-sub">passend zur Karte</span></label>
+            <label class="karte-wahl"><input type="radio" name="farbe" value="schwarz"><span class="farbpunkt" style="background:#000000" aria-hidden="true"></span><span class="k-titel">Schwarz</span><span class="k-sub">klassisch</span></label>
           </div>
-          <p class="hilfe">Karamell ist etwas dunkler als die Schrift auf der Karte, damit jedes Handy den Code sicher liest.</p>
+          <p class="hilfe">Karamell ist dunkel genug, damit jedes Handy den Code sicher liest.</p>
         </fieldset>
 
         <div class="download">
@@ -1607,10 +1607,10 @@ module.exports = QRCode;
     if (e.frist) $('frist').textContent = e.frist;
   } catch (_) {}
 
-  // Farben des Codes. Karamell ist bewusst dunkler als die Kartenschrift (Kontrast 5,7 : 1 auf Weiß).
+  // Farben des Codes. Karamell #855433 hat auf Weiß einen Kontrast von 6,3 : 1 und scannt damit sicher.
   const FARBEN = {
     schwarz: { hex: '#000000', name: 'Schwarz' },
-    karamell: { hex: '#83603f', name: 'Karamell' }
+    karamell: { hex: '#855433', name: 'Karamell' }
   };
   const farbe = () => {
     const w = (document.querySelector('input[name="farbe"]:checked') || {}).value;
