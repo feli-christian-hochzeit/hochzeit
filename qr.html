@@ -318,7 +318,7 @@ footer { text-align: center; font-style: italic; color: var(--caramel); font-siz
           <ul>
             <li>Mindestens 2 × 2 cm groß drucken, besser 2,5 cm.</li>
             <li>Dunkler Code auf hellem Papier, nicht umgekehrt. Hellere Töne wie das Sand der Ornamente reichen nicht.</li>
-            <li>Den weißen Rand um den Code frei lassen.</li>
+            <li>Die Datei hat keinen weißen Rand. Rund um den Code auf der Karte mindestens 3 mm frei lassen und dort nichts drucken.</li>
             <li>Den Probedruck mit einem iPhone und einem Android-Handy testen.</li>
           </ul>
         </section>
@@ -1600,7 +1600,7 @@ module.exports = QRCode;
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const RAND = 4; // Ruhezone in Modulen (Norm: mindestens 4)
+  const RAND = 0; // Kein weißer Rand in der Datei (vorher 4 Module). Die Ruhezone liefert das weiße Papier der Karte: rund um den Code mindestens 3 mm frei lassen.
 
   try {
     const e = window.EINSTELLUNGEN || {};
