@@ -30,6 +30,7 @@
   --tint: #fbf3ef;
   --fehler: #a1381f;
   --feldgrund: #fffdfb;
+  --beispiel: #a38b74;
   --stift: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b5f3f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.1-4.4L16.4 4.3a2.1 2.1 0 0 1 3 3L8.1 18.6z'/%3E%3Cpath d='M14.6 6.1l3 3'/%3E%3Cpath d='M4 20h6'/%3E%3C/svg%3E");
   --telefon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b5f3f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 3.5h3l1.6 4.2-2.2 1.5a11.5 11.5 0 0 0 6.9 6.9l1.5-2.2 4.2 1.6v3a2 2 0 0 1-2.1 2A16.5 16.5 0 0 1 3.5 5.6a2 2 0 0 1 2-2.1z'/%3E%3C/svg%3E");
   --auf-caramel: #fffcfa;
@@ -218,7 +219,8 @@ input::placeholder { font-size: 1.3rem; }
   50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--sand) 45%, transparent), inset 0 1px 3px rgb(0 0 0 / .1); }
 }
 #name:placeholder-shown:not(:focus) { animation: hinweis 2.8s ease-in-out infinite; }
-/* Hübsches Beispiel im leeren Feld: verschwindet, sobald man tippt */
+/* Beispiel im leeren Feld: kleines kursives „z. B.“ wie bisher, dahinter das Beispiel schlicht und hell
+   (seit 08.12.2026 nicht mehr kursiv, Farbe --beispiel). Verblasst beim Hineintippen, verschwindet ab dem ersten Zeichen. */
 .eingabe { position: relative; display: grid; container-type: inline-size; }
 .beispiel {
   position: absolute;
@@ -226,21 +228,21 @@ input::placeholder { font-size: 1.3rem; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .45em;
-  padding: 0 2.4rem;
-  color: var(--caramel);
+  gap: .35em;
+  padding: 0 .9rem 0 2.2rem;
+  color: var(--beispiel);
   white-space: nowrap;
   overflow: hidden;
   pointer-events: none;
   transition: opacity .2s ease;
 }
-.beispiel small { font-size: 1rem; font-style: italic; opacity: .85; }
-/* Beispiele in der Kartenschrift, kursiv; an 320 px Handys etwa 1,1rem, sonst bis 1,4rem */
-.beispiel .b-schrift, .beispiel .b-zahl { font-size: 1.25rem; font-size: min(1.4rem, 7.6cqi); font-style: italic; letter-spacing: .02em; opacity: .9; }
-/* Langer Beispielname: kleiner, damit er auf jedem Handy in eine Zeile passt (390 px etwa 14 px, 320 px etwa 12 px) */
-#name-beispiel { gap: .35em; padding-left: 2.2rem; }
-#name-beispiel small { font-size: .85rem; }
-#name-beispiel .b-schrift { font-size: 1.05rem; font-size: min(1.3rem, 5.1cqi); letter-spacing: .01em; }
+.beispiel small { font-size: 1rem; font-style: italic; color: var(--caramel); opacity: .85; }
+#name-beispiel small { font-size: .75rem; font-size: min(.85rem, 3.9cqi); }
+/* Name wächst mit der Feldbreite (cqi), damit er mit „z. B.“ auf jedem Handy in eine Zeile passt:
+   320 px etwa 11 px, 390 px etwa 13 px, 430 px etwa 15 px, höchstens 1,1rem; „z. B.“ davor etwas kleiner.
+   Die erste Zeile ist der Ersatz für alte Handys ohne cqi (iOS bis 15), gerechnet über die Bildschirmbreite. */
+.beispiel .b-schrift { font-size: min(1.1rem, calc(4.75vw - 5px)); font-size: min(1.1rem, 4.75cqi); letter-spacing: .01em; }
+.beispiel .b-zahl { font-size: 1.35rem; letter-spacing: .05em; }
 .eingabe input:focus + .beispiel { opacity: .4; }
 .eingabe input:not(:placeholder-shown) + .beispiel { opacity: 0; }
 /* iPhone macht Nummern sonst zu blauen Links */
