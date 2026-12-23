@@ -9,9 +9,10 @@
 <meta name="theme-color" content="#ece2dd">
 <meta name="color-scheme" content="only light">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Ms+Madi&display=swap">
+<!-- Schriften liegen selbst auf GitHub im Ordner schriften (nicht mehr bei Google Fonts) -->
+<link rel="preload" href="schriften/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schriften/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="schriften/schriften.css">
 <style>
 /* Gestaltung im Stil der Kollektion „Museum" (Cotton Bird), mit eigenen Ornamenten:
    die Antwortkarte auf weißem Papier mit Doppelrahmen auf hellem Grund. Titel in gesperrten Versalien
@@ -396,6 +397,25 @@ textarea {
   padding-top: .35rem;
 }
 .zusammenfassung dd { margin: 0; text-align: left; font-style: italic; font-size: 1.25rem; overflow-wrap: anywhere; }
+.zusammenfassung dd.datum { white-space: nowrap; overflow-wrap: normal; }
+
+/* Kalender: nach einer Zusage zwei Knöpfe, iPhone und Outlook laden hochzeit.ics, Android öffnet Google Kalender */
+.kalender { justify-self: stretch; display: grid; gap: .6rem; justify-items: center; margin-top: .2rem; }
+.kal-knoepfe { justify-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+.kal {
+  display: grid; justify-items: center; gap: .2rem;
+  padding: .8rem .4rem .7rem;
+  border: 1px solid var(--feld);
+  border-radius: 2px;
+  background: var(--papier);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.kal:hover { border-color: var(--caramel); background: var(--tint); }
+.kal:focus-visible { outline: 2px solid var(--caramel); outline-offset: 3px; }
+.kal svg { width: 1.5rem; height: 1.5rem; color: var(--caramel); }
+.kal .k-titel { font-style: italic; font-size: 1.2rem; line-height: 1.15; }
 
 /* Abschluss mit Monogramm: F | C wie gesetzt, darunter Namen und Datum klein gesperrt */
 .abschluss { display: grid; justify-items: center; gap: .9rem; padding-top: .4rem; text-align: center; }
@@ -590,6 +610,13 @@ footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
         <h2 id="dankeTitel" tabindex="-1"></h2>
         <p id="dankeText"></p>
         <dl class="zusammenfassung" id="dankeDaten"></dl>
+        <div class="kalender" id="kalender" hidden>
+          <p class="frage" id="kal-frage">In den Kalender</p>
+          <div class="kal-knoepfe" role="group" aria-labelledby="kal-frage">
+            <a class="kal" id="kalIcs" href="hochzeit.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span class="k-titel">iPhone</span><span class="k-sub">&amp; Outlook</span></a>
+            <a class="kal" id="kalGoogle" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span class="k-titel">Android</span><span class="k-sub">Google</span></a>
+          </div>
+        </div>
         <p class="hilfe">Hat sich bei euch etwas geändert? Dann sagt uns einfach direkt Bescheid.</p>
       </section>
     </div>
@@ -870,7 +897,8 @@ const CONFIG = Object.assign({
       if (CONFIG.bus) zeile('Bus', d.bus === 'ja' ? (d.busPlaetze === 1 ? '1 Platz' : d.busPlaetze + ' Plätze') : 'Kommen selbst');
       zeile('Handynummer', d.kontakt);
     }
-    if (wann) zeile('Gesendet', wann);
+    if (wann) { zeile('Gesendet', wann); if (/\d{4}$/.test(wann)) dl.lastElementChild.classList.add('datum'); }
+    $('kalender').hidden = !z;
     $('rsvp').hidden = true;
     $('intro').hidden = true;
     $('vorschau').hidden = true;
@@ -881,7 +909,24 @@ const CONFIG = Object.assign({
     }
   }
 
-  const heute = () => new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  // kurzer Monat (23. Dez. 2026), damit das Datum auf der Danke-Seite auch am kleinen Handy in eine Zeile passt
+  const heute = () => new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  // Kalender-Eintrag für Google; muss zu hochzeit.ics im selben Ordner passen (Zeiten in UTC: 13:00 bis 0:30 Uhr Sommerzeit)
+  const KALENDER = {
+    titel: 'Hochzeit Felicitas & Christian',
+    von: '20270724T110000Z',
+    bis: '20270724T223000Z',
+    ort: 'Spitalkirche Heilig Geist, Hauptplatz 34, 85276 Pfaffenhofen a. d. Ilm',
+    text: '13:00 Uhr Trauung in der Spitalkirche Heilig Geist, Hauptplatz 34, 85276 Pfaffenhofen a. d. Ilm\n' +
+      'Gegen 14:30 Uhr Sektempfang und Feier im Hofgut Edenholzhausen, Edenholzhausen 1, 85247 Schwabhausen\n' +
+      'Shuttlebus: Hinfahrt direkt nach der Trauung von der Spitalkirche zum Hofgut, Rückfahrt um 0:30 Uhr zum Hauptplatz Pfaffenhofen\n' +
+      'https://feli-christian-hochzeit.github.io/hochzeit/'
+  };
+  $('kalGoogle').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+    action: 'TEMPLATE', text: KALENDER.titel, dates: KALENDER.von + '/' + KALENDER.bis,
+    details: KALENDER.text, location: KALENDER.ort, ctz: 'Europe/Berlin'
+  }).toString();
 
   $('rsvp').addEventListener('submit', async (e) => {
     e.preventDefault();
