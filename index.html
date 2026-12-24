@@ -44,7 +44,9 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+/* Schnelles Tippen auf + und − soll am Handy nicht in die Seite hineinzoomen */
+button, a, .karte-wahl { touch-action: manipulation; }
 body {
   margin: 0;
   background: var(--korn), var(--tisch);
@@ -161,7 +163,7 @@ p { margin: 0; }
   text-transform: uppercase;
 }
 .frist { font-style: italic; font-size: 1.3rem; color: var(--caramel); font-variant-numeric: oldstyle-nums; }
-.intro { margin-top: .9rem; max-width: 22rem; font-size: 1.3rem; line-height: 1.5; text-wrap: pretty; }
+.intro { margin-top: .9rem; max-width: 22rem; font-size: 1.3rem; line-height: 1.5; text-wrap: pretty; text-wrap: balance; }
 
 .hinweis {
   margin-top: 1.2rem;
@@ -190,9 +192,11 @@ form { justify-self: stretch; display: grid; gap: 2rem; margin-top: 2rem; }
   text-align: center;
 }
 .feld > legend { width: 100%; }
+/* Abstände aus dem Raster gelten für legend nicht, deshalb hier von Hand wie bei den anderen Überschriften */
+.feld > legend:not(.titel) { margin-bottom: .65rem; }
 .opt { display: block; margin-top: .15rem; font-weight: 500; font-style: italic; letter-spacing: 0; text-transform: none; font-size: 1rem; color: var(--caramel); }
-.hilfe { font-style: italic; color: var(--caramel); font-size: 1.15rem; line-height: 1.4; text-align: center; text-wrap: pretty; max-width: 24rem; }
-.fehler { color: var(--fehler); font-size: 1.05rem; font-weight: 600; line-height: 1.4; text-align: center; }
+.hilfe { font-style: italic; color: var(--caramel); font-size: 1.15rem; line-height: 1.4; text-align: center; text-wrap: pretty; text-wrap: balance; max-width: 24rem; }
+.fehler { color: var(--fehler); font-size: 1.05rem; font-weight: 600; line-height: 1.4; text-align: center; text-wrap: balance; }
 
 /* Eingabefelder als deutlich sichtbare Kästchen mit Symbol, damit jeder sieht, wo man schreibt */
 input[type="text"], input[type="tel"] {
@@ -212,6 +216,8 @@ input[type="text"], input[type="tel"] {
   transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
 }
 input[type="tel"] { background-image: var(--telefon); }
+/* Langer Name: Stift weg, Schrift kleiner (siehe passeNameAn), damit beide Namen zu sehen sind */
+#name.lang { background-image: none; padding-inline: .6rem; }
 input::placeholder, textarea::placeholder { color: var(--caramel); opacity: .9; font-style: italic; }
 input::placeholder { font-size: 1.3rem; }
 /* Leeres Namensfeld leuchtet sanft, bis man hineintippt */
@@ -254,11 +260,13 @@ input:focus-visible, textarea:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sand) 45%, transparent), inset 0 1px 3px rgb(0 0 0 / .1);
   background-color: var(--papier);
 }
+/* Füllt das Handy Name oder Nummer selbst aus, färbt es das Feld sonst gelb oder blau */
+input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-text-fill-color: var(--ink); -webkit-box-shadow: inset 0 0 0 100px var(--feldgrund); box-shadow: inset 0 0 0 100px var(--feldgrund); }
 [aria-invalid="true"] { border-color: var(--fehler) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--fehler) 30%, transparent) !important; }
 textarea {
   width: 100%;
   min-height: calc(3 * 1.9rem + 2px);
-  resize: vertical;
+  resize: none;
   font: inherit;
   font-size: 1.3rem;
   font-style: italic;
@@ -281,9 +289,9 @@ textarea {
   align-content: start;
   gap: .2rem;
   padding: 1rem .7rem .95rem;
-  border: 1px solid var(--linie);
-  border-radius: 2px;
-  background: transparent;
+  border: 1px solid var(--feld);
+  border-radius: 3px;
+  background: var(--feldgrund);
   text-align: center;
   cursor: pointer;
   transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
@@ -298,8 +306,7 @@ textarea {
   transition: box-shadow .15s ease, background-color .15s ease;
 }
 .k-titel { font-style: italic; font-size: 1.3rem; line-height: 1.25; color: var(--ink); }
-.k-sub { font-weight: 600; font-size: .74rem; letter-spacing: .16em; padding-left: .16em; text-transform: uppercase; color: var(--caramel); }
-.karte-wahl:hover { border-color: var(--feld); }
+.k-sub { font-weight: 600; font-size: .82rem; letter-spacing: .14em; padding-left: .14em; text-transform: uppercase; color: var(--caramel); }
 .karte-wahl:has(input:checked) { border-color: var(--caramel); background: var(--tint); box-shadow: inset 0 0 0 1px var(--caramel); }
 .karte-wahl:has(input:checked) .kreis { background: var(--caramel); box-shadow: inset 0 0 0 3px var(--papier); }
 .karte-wahl:has(input:focus-visible) { outline: 2px solid var(--caramel); outline-offset: 3px; }
@@ -312,14 +319,13 @@ textarea {
   width: 2.9rem; height: 2.9rem;
   border-radius: 50%;
   border: 1px solid var(--feld);
-  background: transparent;
+  background: var(--feldgrund);
   color: var(--caramel);
   font: 500 1.5rem/1 var(--f-serif);
   cursor: pointer;
   display: grid; place-items: center;
   transition: border-color .15s ease, background-color .15s ease;
 }
-.z-ctrl button:hover:not(:disabled) { border-color: var(--caramel); background: var(--tint); }
 .z-ctrl button:focus-visible { outline: 2px solid var(--caramel); outline-offset: 2px; }
 .z-ctrl button:disabled { opacity: .3; cursor: default; }
 .z-ctrl output {
@@ -336,8 +342,9 @@ textarea {
 .unterteil { display: grid; gap: 2rem; }
 .trenner { width: 6rem; height: auto; color: var(--sand); justify-self: center; }
 .abschnitt { gap: .7rem; }
-.abschnitt > legend.titel { color: var(--caramel-hell); font-weight: 500; font-size: 1.35rem; letter-spacing: .2em; padding-left: .2em; margin-bottom: .2rem; }
-.abschnitt .wahl { margin-top: .35rem; }
+.abschnitt > legend.titel { color: var(--caramel-hell); font-weight: 500; font-size: 1.35rem; letter-spacing: .2em; padding-left: .2em; margin-bottom: .55rem; }
+.abschnitt .frage { margin-top: .7rem; }
+.abschnitt .zaehler { margin-top: .5rem; }
 
 /* Absenden */
 .senden {
@@ -355,7 +362,6 @@ textarea {
   cursor: pointer;
   transition: opacity .15s ease;
 }
-.senden:hover { opacity: .93; }
 .senden:focus-visible { outline: 2px solid var(--caramel); outline-offset: 3px; }
 .senden:disabled { opacity: .6; cursor: progress; }
 /* Warten nach dem Absenden: Knopf füllt sich langsam wie ein Ladebalken, darunter ein Countdown */
@@ -371,13 +377,13 @@ textarea {
 .falle { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* Danke */
-.danke { justify-self: stretch; display: grid; gap: .9rem; justify-items: center; text-align: center; }
+.danke { scroll-margin-top: 1.6rem; justify-self: stretch; display: grid; gap: .9rem; justify-items: center; text-align: center; }
 .danke .zweig { margin: 0 0 .2rem; }
 .danke h2 { margin: 0; display: grid; justify-items: center; gap: .35rem; font-weight: 500; color: var(--caramel-hell); }
 .danke h2:focus { outline: none; }
 .danke .zier { font-family: var(--f-script); font-weight: 400; font-size: clamp(3.4rem, 15vw, 4.4rem); line-height: .9; }
 .danke .versal { font-size: .92rem; font-weight: 600; letter-spacing: .24em; padding-left: .24em; text-transform: uppercase; color: var(--caramel); text-wrap: balance; }
-.danke p { max-width: 24rem; text-wrap: pretty; }
+.danke p { max-width: 24rem; text-wrap: pretty; text-wrap: balance; }
 .zusammenfassung {
   justify-self: stretch;
   margin: .5rem 0 .3rem;
@@ -397,6 +403,7 @@ textarea {
   padding-top: .35rem;
 }
 .zusammenfassung dd { margin: 0; text-align: left; font-style: italic; font-size: 1.25rem; overflow-wrap: anywhere; }
+.zusammenfassung dd.name-gross { grid-column: 1 / -1; text-align: center; font-size: 1.45rem; line-height: 1.3; color: var(--ink); text-wrap: balance; margin-bottom: .35rem; }
 .zusammenfassung dd.datum { white-space: nowrap; overflow-wrap: normal; }
 
 /* Kalender: nach einer Zusage zwei Knöpfe, iPhone und Outlook laden hochzeit.ics, Android öffnet Google Kalender */
@@ -412,7 +419,6 @@ textarea {
   text-decoration: none;
   transition: border-color .15s ease, background-color .15s ease;
 }
-.kal:hover { border-color: var(--caramel); background: var(--tint); }
 .kal:focus-visible { outline: 2px solid var(--caramel); outline-offset: 3px; }
 .kal svg { width: 1.5rem; height: 1.5rem; color: var(--caramel); }
 .kal .k-titel { font-style: italic; font-size: 1.2rem; line-height: 1.15; }
@@ -423,14 +429,29 @@ textarea {
 .m-ini { display: flex; align-items: center; gap: .7rem; font-weight: 400; font-size: 2rem; line-height: 1; color: var(--caramel-hell); }
 .m-ini .m-f, .m-ini .m-c { padding: .12em .25em; margin: -.12em -.25em; }
 .m-strich { width: 1px; height: 1.85rem; background: var(--sand); }
-.abschluss .m-namen, .abschluss .m-datum { margin: 0; font-style: normal; font-weight: 600; font-size: .62rem; line-height: 1.5; letter-spacing: .28em; padding-left: .28em; text-transform: uppercase; color: var(--caramel); }
+.abschluss .m-namen, .abschluss .m-datum { margin: 0; font-style: normal; font-weight: 600; font-size: .78rem; line-height: 1.5; letter-spacing: .24em; padding-left: .24em; text-transform: uppercase; color: var(--caramel); }
 footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
 .kontakte { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem 2.6rem; }
 .kontakte li { display: grid; justify-items: center; gap: .1rem; }
 .k-name { font-weight: 600; font-size: .8rem; letter-spacing: .24em; padding-left: .24em; text-transform: uppercase; color: var(--caramel); }
 .kontakte a { font-style: italic; font-size: 1.35rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--sand); font-variant-numeric: oldstyle-nums; white-space: nowrap; }
-.kontakte a:hover { border-color: var(--caramel); }
+.kontakte a { position: relative; }
+.kontakte a::after { content: ""; position: absolute; inset: -.35rem -.6rem; } /* größere Fläche zum Antippen */
 .kontakte a:focus-visible { outline: 2px solid var(--caramel); outline-offset: 3px; }
+
+/* Hervorheben beim Darüberfahren nur mit Maus: am Handy bliebe es nach dem Antippen sonst hängen.
+   Dort gibt es stattdessen eine kurze Rückmeldung, solange der Finger drückt */
+@media (hover: hover) {
+  .karte-wahl:hover, .kontakte a:hover { border-color: var(--caramel); }
+  .z-ctrl button:hover:not(:disabled), .kal:hover { border-color: var(--caramel); background: var(--tint); }
+  .senden:hover { opacity: .93; }
+}
+.z-ctrl button:active:not(:disabled), .kal:active { border-color: var(--caramel); background: var(--linie); }
+.senden:active { opacity: .85; }
+
+/* Lichtstreifen läuft unter der Schrift über das Papier, damit nichts blass wird */
+.karte.antwort > .rahmen { z-index: 1; }
+.antwort .orn { color: var(--sand); }
 
 /* Schimmer wie Goldfolie auf hellem Papier: Folienglanz auf Überschriften, Siegel und „Wunderbar",
    ein langsamer Lichtstreifen über die Karte und den Knopf, Zweige wie in Gold geprägt */
@@ -474,11 +495,15 @@ footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
   }
 }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .karte.antwort::after, .senden::after { display: none; }
+}
 /* Auf dem Handy bleiben die Antworten nebeneinander: die Auswahl nutzt etwas mehr Breite,
    und die Schrift passt sich der Kartenbreite an, damit „Wir kommen gern" in eine Zeile passt */
 @media (max-width: 480px) {
-  .wahl { margin-inline: calc(.3rem - var(--innen)); gap: .5rem; }
+  .wahl, .senden { margin-inline: calc(.3rem - var(--innen)); }
+  .wahl { gap: .5rem; }
   .karte-wahl { container-type: inline-size; padding-inline: .4rem; }
   .feld > .eingabe, .feld > input, .feld > textarea { width: calc(100% + 2 * (var(--innen) - .3rem)); margin-inline: calc(.3rem - var(--innen)); }
   .karte-wahl .k-titel { white-space: nowrap; font-size: 1.05rem; font-size: min(1.3rem, 14.5cqi); }
@@ -494,11 +519,24 @@ footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
   .zusammenfassung { column-gap: .8rem; }
   .zusammenfassung dt { letter-spacing: .12em; }
 }
-@media (max-width: 370px) {
+/* iPhone SE, 12 mini, 13 mini (375 px) und schmaler: weniger Rand, mehr Platz für den Text */
+@media (max-width: 380px) {
   .tisch { --rand: 9px; --rahmen-breite: 18px; --innen: .55rem; }
-  .wahl { gap: .5rem; }
+}
+@media (max-width: 370px) {
+  #name.lang { padding-inline: .25rem; letter-spacing: -.015em; }
   .karte-wahl { padding-inline: .45rem; }
   .k-titel { font-size: 1.12rem; }
+  .zusammenfassung { column-gap: .6rem; }
+  .zusammenfassung dt { font-size: .74rem; letter-spacing: .05em; }
+}
+/* Sehr schmale Handys oder stark vergrößerte Anzeige */
+@media (max-width: 340px) {
+  .tisch { --rand: 6px; --rahmen-breite: 16px; --innen: .3rem; padding-left: 10px; padding-right: 10px; }
+  .antwort .zweig { max-width: 100%; }
+  .titel { font-size: 1.25rem; letter-spacing: .14em; }
+  .kontakte { column-gap: 1.6rem; }
+  .k-sub { font-size: .74rem; letter-spacing: .05em; padding-left: .05em; }
 }
 @media (min-width: 600px) {
   .tisch { --innen: 2rem; padding-top: 2.75rem; gap: 2rem; }
@@ -568,7 +606,7 @@ footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
             <p class="frage" id="bus-frage">Fahrt ihr mit?</p>
             <div class="wahl" id="wahl-bus" role="radiogroup" aria-labelledby="bus-frage">
               <label class="karte-wahl"><input type="radio" name="bus" id="bus-ja" value="ja"><span class="kreis" aria-hidden="true"></span><span class="k-titel">Ja, gern</span><span class="k-sub">Mitfahren</span></label>
-              <label class="karte-wahl"><input type="radio" name="bus" id="bus-nein" value="nein"><span class="kreis" aria-hidden="true"></span><span class="k-titel">Nein</span><span class="k-sub">Selbst anreisen</span></label>
+              <label class="karte-wahl"><input type="radio" name="bus" id="bus-nein" value="nein"><span class="kreis" aria-hidden="true"></span><span class="k-titel">Nein</span><span class="k-sub">Ohne Bus</span></label>
             </div>
             <div class="zaehler" id="busPlaetzeZeile" data-key="busPlaetze" hidden>
               <span class="z-ctrl"><button type="button" data-d="-1" aria-label="Busplätze: einer weniger">&minus;</button><output id="busPlaetze" aria-labelledby="lbl-busPlaetze">1</output><button type="button" data-d="1" aria-label="Busplätze: einer mehr">+</button></span>
@@ -766,6 +804,7 @@ const CONFIG = Object.assign({
     werte[k] = Math.min(max, Math.max(min, v));
     if (k !== 'busPlaetze') {
       if (!busManuell || werte.busPlaetze > gesamt()) werte.busPlaetze = gesamt();
+      sichtbarkeit();
     }
     zeichne();
   }
@@ -788,7 +827,7 @@ const CONFIG = Object.assign({
     const a = antwort();
     $('zusageTeil').hidden = a !== 'zusage';
     $('nachrichtFeld').hidden = !a;
-    if ($('busPlaetzeZeile')) $('busPlaetzeZeile').hidden = bus() !== 'ja';
+    if ($('busPlaetzeZeile')) $('busPlaetzeZeile').hidden = bus() !== 'ja' || gesamt() === 1; // allein gibt es nichts einzustellen
   }
   document.querySelectorAll('input[name="antwort"], input[name="bus"]').forEach((r) => {
     r.addEventListener('change', () => {
@@ -807,7 +846,22 @@ const CONFIG = Object.assign({
     const wahl = $('wahl-' + feld);
     if (wahl) wahl.classList.toggle('fehlt', !!text);
   }
-  $('name').addEventListener('input', () => fehler('name', ''));
+  $('name').addEventListener('input', () => { fehler('name', ''); passeNameAn(); });
+  // Zwei lange Namen sollen ganz zu sehen sein. Nie unter 16 px, sonst zoomt das iPhone beim Antippen hinein
+  function passeNameAn() {
+    const f = $('name');
+    f.classList.remove('lang');
+    f.style.fontSize = '';
+    if (!f.value || f.scrollWidth <= f.clientWidth) return;
+    f.classList.add('lang');
+    let px = parseFloat(getComputedStyle(f).fontSize);
+    while (f.scrollWidth > f.clientWidth && px > 16) {
+      px = Math.max(16, px - .5);
+      f.style.fontSize = px + 'px';
+    }
+  }
+  window.addEventListener('resize', passeNameAn);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passeNameAn);
   $('kontakt').addEventListener('input', () => fehler('kontakt', ''));
 
   // Handynummer: Ziffern, Leerzeichen, + / - ( ) erlaubt, mindestens 6 Ziffern
@@ -891,6 +945,8 @@ const CONFIG = Object.assign({
       dl.append(dt, dd);
     };
     zeile('Name', d.name);
+    dl.firstElementChild.classList.add('nur-vorleser');
+    dl.children[1].classList.add('name-gross');
     zeile('Antwort', z ? 'Zusage' : 'Absage');
     if (z) {
       zeile('Personen', personenText(d.personen));
@@ -899,6 +955,7 @@ const CONFIG = Object.assign({
     }
     if (wann) { zeile('Gesendet', wann); if (/\d{4}$/.test(wann)) dl.lastElementChild.classList.add('datum'); }
     $('kalender').hidden = !z;
+    if (z) setzeKalender(d);
     $('rsvp').hidden = true;
     $('intro').hidden = true;
     $('vorschau').hidden = true;
@@ -912,7 +969,8 @@ const CONFIG = Object.assign({
   // kurzer Monat (23. Dez. 2026), damit das Datum auf der Danke-Seite auch am kleinen Handy in eine Zeile passt
   const heute = () => new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 
-  // Kalender-Eintrag für Google; muss zu hochzeit.ics im selben Ordner passen (Zeiten in UTC: 13:00 bis 0:30 Uhr Sommerzeit)
+  // Kalender-Eintrag für Google; muss zu hochzeit.ics und den Dateien im Ordner kalender passen (Zeiten hier in UTC: 13:00 bis 0:30 Uhr Sommerzeit).
+  // Ohne Link zur Internetseite (Wunsch Christian, 23.12.2026)
   const KALENDER = {
     titel: 'Hochzeit Felicitas & Christian',
     von: '20270724T110000Z',
@@ -920,13 +978,24 @@ const CONFIG = Object.assign({
     ort: 'Spitalkirche Heilig Geist, Hauptplatz 34, 85276 Pfaffenhofen a. d. Ilm',
     text: '13:00 Uhr Trauung in der Spitalkirche Heilig Geist, Hauptplatz 34, 85276 Pfaffenhofen a. d. Ilm\n' +
       'Gegen 14:30 Uhr Sektempfang und Feier im Hofgut Edenholzhausen, Edenholzhausen 1, 85247 Schwabhausen\n' +
-      'Shuttlebus: Hinfahrt direkt nach der Trauung von der Spitalkirche zum Hofgut, Rückfahrt um 0:30 Uhr zum Hauptplatz Pfaffenhofen\n' +
-      'https://feli-christian-hochzeit.github.io/hochzeit/'
+      'Shuttlebus: Hinfahrt direkt nach der Trauung von der Spitalkirche zum Hofgut, Rückfahrt um 0:30 Uhr zum Hauptplatz Pfaffenhofen'
   };
-  $('kalGoogle').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
-    action: 'TEMPLATE', text: KALENDER.titel, dates: KALENDER.von + '/' + KALENDER.bis,
-    details: KALENDER.text, location: KALENDER.ort, ctz: 'Europe/Berlin'
-  }).toString();
+  // Unten in den Notizen steht, was der Gast geantwortet hat. Für iPhone und Outlook liegt dafür je Antwort
+  // eine fertige Datei im Ordner kalender (iPhones nehmen im Browser erzeugte Kalenderdateien nicht zuverlässig an).
+  function setzeKalender(d) {
+    const p = Number(d.personen);
+    const b = d.bus === 'ja' ? Number(d.busPlaetze) : 0;
+    const passt = CONFIG.bus && Number.isInteger(p) && p >= 1 && p <= 12 && Number.isInteger(b) && b >= 0 && b <= p;
+    $('kalIcs').href = passt ? 'kalender/zusage-' + p + '-bus-' + (b || 'nein') + '.ics' : 'hochzeit.ics';
+    const kalenderAntwort = passt
+      ? '\n\nEure Rückmeldung:\nZusage für ' + personenText(p) +
+        '\nShuttlebus: ' + (!b ? 'nein, ihr reist selbst an' : b === 1 ? '1 Platz' : b + ' Plätze')
+      : '';
+    $('kalGoogle').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+      action: 'TEMPLATE', text: KALENDER.titel, dates: KALENDER.von + '/' + KALENDER.bis,
+      details: KALENDER.text + kalenderAntwort, location: KALENDER.ort, ctz: 'Europe/Berlin'
+    }).toString();
+  }
 
   $('rsvp').addEventListener('submit', async (e) => {
     e.preventDefault();
