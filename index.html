@@ -89,6 +89,7 @@ p { margin: 0; }
   border-image: var(--rahmen) 22 / var(--rahmen-breite) stretch;
   padding: 1.5rem var(--innen) 1.6rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* sonst schiebt ein langes Wort bei großer Schrift die Felder über den Rand */
   justify-items: center;
   text-align: center;
 }
@@ -150,7 +151,7 @@ p { margin: 0; }
 }
 
 /* Antwortkarte */
-.antwort-kopf { display: grid; justify-items: center; gap: .3rem; }
+.antwort-kopf { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .3rem; }
 .antwort-kopf .zweig { margin: 0 0 .6rem; }
 .titel {
   margin: 0;
@@ -176,8 +177,8 @@ p { margin: 0; }
 }
 .hinweis b { font-style: normal; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: .85em; }
 
-form { justify-self: stretch; display: grid; gap: 2rem; margin-top: 2rem; }
-.feld { display: grid; gap: .55rem; justify-items: center; border: 0; margin: 0; padding: 0; min-width: 0; }
+form { justify-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; margin-top: 2rem; }
+.feld { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; justify-items: center; border: 0; margin: 0; padding: 0; min-width: 0; }
 .feld > *:not(legend) { justify-self: stretch; }
 .feld > .hilfe, .feld > .fehler { justify-self: center; }
 .feld > label, .feld > legend, .frage {
@@ -190,6 +191,7 @@ form { justify-self: stretch; display: grid; gap: 2rem; margin-top: 2rem; }
   letter-spacing: .24em;
   text-transform: uppercase;
   text-align: center;
+  text-wrap: balance; /* „Ein paar Worte / an uns“ statt „uns“ allein in der zweiten Zeile */
 }
 .feld > legend { width: 100%; }
 /* Abstände aus dem Raster gelten für legend nicht, deshalb hier von Hand wie bei den anderen Überschriften */
@@ -278,7 +280,7 @@ textarea {
   border: 1.5px solid color-mix(in srgb, var(--caramel) 55%, var(--feld));
   border-radius: 3px;
   box-shadow: inset 0 1px 3px rgb(0 0 0 / .1);
-  background: repeating-linear-gradient(180deg, transparent 0 calc(1.9rem - 1px), var(--linie) calc(1.9rem - 1px) 1.9rem) local, var(--feldgrund);
+  background: linear-gradient(var(--feldgrund), var(--feldgrund)) 0 100% / 100% 4px no-repeat, repeating-linear-gradient(180deg, transparent 0 calc(1.9rem - 1px), var(--linie) calc(1.9rem - 1px) 1.9rem) local, var(--feldgrund);
   transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
 }
 
@@ -323,11 +325,12 @@ textarea {
   border: 1px solid var(--feld);
   background: var(--feldgrund);
   color: var(--caramel);
-  font: 500 1.5rem/1 var(--f-serif);
+  padding: 0;
   cursor: pointer;
   display: grid; place-items: center;
   transition: border-color .15s ease, background-color .15s ease;
 }
+.z-ctrl button svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .z-ctrl button:focus-visible { outline: 2px solid var(--caramel); outline-offset: 2px; }
 .z-ctrl button:disabled { opacity: .3; cursor: default; }
 .z-ctrl output {
@@ -341,7 +344,7 @@ textarea {
 }
 .z-lbl { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
 
-.unterteil { display: grid; gap: 2rem; }
+.unterteil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 .trenner { width: 6rem; height: auto; color: var(--sand); justify-self: center; }
 .abschnitt { gap: .7rem; }
 .abschnitt > legend.titel { color: var(--caramel-hell); font-weight: 500; font-size: 1.35rem; letter-spacing: .2em; padding-left: .2em; margin-bottom: .55rem; }
@@ -379,9 +382,9 @@ textarea {
 .falle { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* Danke */
-.danke { scroll-margin-top: 1.6rem; justify-self: stretch; display: grid; gap: .9rem; justify-items: center; text-align: center; }
+.danke { scroll-margin-top: 1.6rem; justify-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; justify-items: center; text-align: center; }
 .danke .zweig { margin: 0 0 .2rem; }
-.danke h2 { margin: 0; display: grid; justify-items: center; gap: .35rem; font-weight: 500; color: var(--caramel-hell); }
+.danke h2 { margin: 0; max-width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .35rem; font-weight: 500; color: var(--caramel-hell); }
 .danke h2:focus { outline: none; }
 .danke .zier { font-family: var(--f-script); font-weight: 400; font-size: clamp(3.4rem, 15vw, 4.4rem); line-height: .9;
   /* Innenabstand, damit die Goldfolie die Schwünge der Schreibschrift nicht abschneidet; der Außenabstand gleicht ihn aus */
@@ -408,9 +411,9 @@ textarea {
 }
 .zusammenfassung dd { margin: 0; text-align: left; font-style: italic; font-size: 1.25rem; overflow-wrap: anywhere; }
 .zusammenfassung dd.name-gross { grid-column: 1 / -1; text-align: center; font-size: 1.45rem; line-height: 1.3; color: var(--ink); text-wrap: balance; margin-bottom: .35rem; }
-.zusammenfassung dd.datum { white-space: nowrap; overflow-wrap: normal; }
+.zusammenfassung dd.datum { overflow-wrap: normal; }
 
-/* Kalender: nach einer Zusage zwei Knöpfe, iPhone und Outlook laden hochzeit.ics, Android öffnet Google Kalender */
+/* Kalender: am Handy ein Knopf passend zum Gerät (siehe kalenderKnopf), am Rechner zwei. iPhone und Outlook laden die Kalenderdatei, Android öffnet Google Kalender */
 .kalender { justify-self: stretch; display: grid; gap: .6rem; justify-items: center; margin-top: .2rem; }
 .kal-knoepfe { justify-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
 .kal {
@@ -423,6 +426,10 @@ textarea {
   text-decoration: none;
   transition: border-color .15s ease, background-color .15s ease;
 }
+.kal[hidden] { display: none; }
+.kal-knoepfe.eins { grid-template-columns: minmax(0, 1fr); }
+.kal-andere { min-height: 2.75rem; padding: 0 1rem; border: 0; background: none; color: var(--caramel); font: italic 1.1rem/1.2 var(--f-serif); text-decoration: underline; text-decoration-color: var(--sand); text-decoration-thickness: 1px; text-underline-offset: .3em; cursor: pointer; }
+.kal-andere:focus-visible { outline: 2px solid var(--caramel); outline-offset: 0; }
 .kal:focus-visible { outline: 2px solid var(--caramel); outline-offset: 3px; }
 .kal svg { width: 1.5rem; height: 1.5rem; color: var(--caramel); }
 .kal .k-titel { font-style: italic; font-size: 1.2rem; line-height: 1.15; }
@@ -510,10 +517,7 @@ footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
   .wahl { gap: .5rem; }
   .karte-wahl { container-type: inline-size; padding-inline: .4rem; }
   .feld > .eingabe, .feld > input, .feld > textarea { width: calc(100% + 2 * (var(--innen) - .3rem)); margin-inline: calc(.3rem - var(--innen)); }
-  .karte-wahl .k-titel { white-space: nowrap; font-size: 1.05rem; font-size: min(1.3rem, 14.5cqi); }
-}
-@supports not (font-size: 1cqi) {
-  .karte-wahl .k-titel { white-space: normal; }
+  .karte-wahl .k-titel { font-size: 1.05rem; font-size: min(1.3rem, 14.5cqi); }
 }
 @media (max-width: 400px) {
   .senden { letter-spacing: .2em; padding-inline: 1rem 1.2rem; }
@@ -597,7 +601,7 @@ footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
           <fieldset class="feld">
             <legend>Wie viele kommen?</legend>
             <div class="zaehler" data-key="personen">
-              <span class="z-ctrl"><button type="button" data-d="-1" aria-label="Eine Person weniger">&minus;</button><output id="personen" aria-labelledby="lbl-personen">1</output><button type="button" data-d="1" aria-label="Eine Person mehr">+</button></span>
+              <span class="z-ctrl"><button type="button" data-d="-1" aria-label="Eine Person weniger"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10h13"/></svg></button><output id="personen" aria-labelledby="lbl-personen">1</output><button type="button" data-d="1" aria-label="Eine Person mehr"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10h13M10 3.5v13"/></svg></button></span>
               <span class="z-lbl" id="lbl-personen">Person</span>
             </div>
           </fieldset>
@@ -613,7 +617,7 @@ footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
               <label class="karte-wahl"><input type="radio" name="bus" id="bus-nein" value="nein"><span class="kreis" aria-hidden="true"></span><span class="k-titel">Nein</span><span class="k-sub">Ohne Bus</span></label>
             </div>
             <div class="zaehler" id="busPlaetzeZeile" data-key="busPlaetze" hidden>
-              <span class="z-ctrl"><button type="button" data-d="-1" aria-label="Busplätze: einer weniger">&minus;</button><output id="busPlaetze" aria-labelledby="lbl-busPlaetze">1</output><button type="button" data-d="1" aria-label="Busplätze: einer mehr">+</button></span>
+              <span class="z-ctrl"><button type="button" data-d="-1" aria-label="Busplätze: einer weniger"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10h13"/></svg></button><output id="busPlaetze" aria-labelledby="lbl-busPlaetze">1</output><button type="button" data-d="1" aria-label="Busplätze: einer mehr"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10h13M10 3.5v13"/></svg></button></span>
               <span class="z-lbl" id="lbl-busPlaetze">Platz im Bus</span>
             </div>
             <p class="fehler" id="err-bus" hidden></p>
@@ -655,11 +659,12 @@ footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
         <div class="kalender" id="kalender" hidden>
           <p class="frage" id="kal-frage">In den Kalender</p>
           <div class="kal-knoepfe" role="group" aria-labelledby="kal-frage">
-            <a class="kal" id="kalIcs" href="hochzeit.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span class="k-titel">iPhone</span><span class="k-sub">&amp; Outlook</span></a>
+            <a class="kal" id="kalIcs" href="hochzeit.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span class="k-titel">iPhone</span><span class="k-sub">&amp;&nbsp;Outlook</span></a>
             <a class="kal" id="kalGoogle" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span class="k-titel">Android</span><span class="k-sub">Google</span></a>
           </div>
+          <button type="button" class="kal-andere" id="kalAndere" hidden>Anderer Kalender</button>
         </div>
-        <p class="hilfe">Hat sich bei euch etwas geändert? Dann sagt uns einfach direkt Bescheid.</p>
+        <p class="hilfe" id="dankeHinweis">Hat sich bei euch etwas geändert? Dann sagt uns einfach direkt Bescheid.</p>
       </section>
     </div>
   </section>
@@ -785,6 +790,7 @@ const CONFIG = Object.assign({
   const werte = { personen: 1, busPlaetze: 1 };
   const einheit = { personen: ['Person', 'Personen'], busPlaetze: ['Platz im Bus', 'Plätze im Bus'] };
   let busManuell = false;
+  let personenManuell = false;
 
   const gesamt = () => werte.personen;
   const personenText = (n) => n === 1 ? '1 Person' : n + ' Personen';
@@ -819,7 +825,7 @@ const CONFIG = Object.assign({
     zeile.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-d]');
       if (!b || b.disabled) return;
-      if (k === 'busPlaetze') busManuell = true;
+      if (k === 'busPlaetze') busManuell = true; else personenManuell = true;
       stelle(k, werte[k] + Number(b.dataset.d));
     });
   });
@@ -835,6 +841,7 @@ const CONFIG = Object.assign({
     $('zusageTeil').hidden = a !== 'zusage';
     $('nachrichtFeld').hidden = !a;
     if ($('busPlaetzeZeile')) $('busPlaetzeZeile').hidden = bus() !== 'ja' || gesamt() === 1; // allein gibt es nichts einzustellen
+    passeWoerterAn();
   }
   document.querySelectorAll('input[name="antwort"], input[name="bus"]').forEach((r) => {
     r.addEventListener('change', () => {
@@ -853,7 +860,14 @@ const CONFIG = Object.assign({
     const wahl = $('wahl-' + feld);
     if (wahl) wahl.classList.toggle('fehlt', !!text);
   }
-  $('name').addEventListener('input', () => { fehler('name', ''); passeNameAn(); });
+  $('name').addEventListener('input', () => { fehler('name', ''); passeNameAn(); personenAusName(); });
+  // „Anna und Max Huber“: Zähler gleich auf 2 stellen, damit nicht versehentlich 1 stehen bleibt.
+  // Wer selbst auf Plus oder Minus tippt, dessen Zahl bleibt.
+  function personenAusName() {
+    if (personenManuell) return;
+    const und = ($('name').value.match(/\s(und|u\.|&|\+)\s+\S/gi) || []).length;
+    if (werte.personen !== und + 1) stelle('personen', und + 1);
+  }
   // Zwei lange Namen sollen ganz zu sehen sein. Nie unter 16 px, sonst zoomt das iPhone beim Antippen hinein
   function passeNameAn() {
     const f = $('name');
@@ -867,8 +881,25 @@ const CONFIG = Object.assign({
       f.style.fontSize = px + 'px';
     }
   }
-  window.addEventListener('resize', passeNameAn);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passeNameAn);
+  // Große Schrift am Handy eingestellt (zum Beispiel bei Samsung)? Dann werden einzelne lange Wörter
+  // so weit verkleinert, dass sie in die Karte passen. Bei normaler Schrift ändert sich nichts.
+  function passeWoerterAn() {
+    document.querySelectorAll('.titel, .danke .zier, .beispiel, .karte-wahl .k-titel, .k-sub, .zusammenfassung dt').forEach((el) => {
+      const ziel = el.classList.contains('beispiel') ? el.querySelector('.b-schrift, .b-zahl') : el;
+      ziel.style.fontSize = '';
+      if (!el.offsetParent) return;
+      const eltern = el !== ziel || el.tagName === 'DT' ? el : el.parentElement;
+      const stil = getComputedStyle(eltern);
+      const platz = eltern.clientWidth - parseFloat(stil.paddingLeft) - parseFloat(stil.paddingRight) + 1;
+      const bereich = document.createRange();
+      bereich.selectNodeContents(el);
+      const voll = parseFloat(getComputedStyle(ziel).fontSize);
+      for (let f = 1; f > .45 && bereich.getBoundingClientRect().width > platz; f -= .05) ziel.style.fontSize = voll * f + 'px';
+    });
+  }
+  const passeAn = () => { passeNameAn(); passeWoerterAn(); };
+  window.addEventListener('resize', passeAn);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passeAn);
   $('kontakt').addEventListener('input', () => fehler('kontakt', ''));
 
   // Handynummer: Ziffern, Leerzeichen, + / - ( ) erlaubt, mindestens 6 Ziffern
@@ -947,6 +978,7 @@ const CONFIG = Object.assign({
   // Danke-Ansicht. still = beim Öffnen der Seite (kein Springen, kein Fokus)
   function zeigeDanke(d, wann, still) {
     const z = d.antwort === 'zusage';
+    const allein = z && Number(d.personen) === 1; // eine Person wird mit „du“ angesprochen; bei Absagen kennen wir die Zahl nicht
     const titel = $('dankeTitel');
     titel.textContent = '';
     const zier = document.createElement('span');
@@ -954,11 +986,15 @@ const CONFIG = Object.assign({
     zier.textContent = z ? 'Wunderbar' : 'Schade';
     const versal = document.createElement('span');
     versal.className = 'versal';
-    versal.textContent = z ? 'wir freuen uns auf euch' : 'dass ihr nicht dabei sein könnt';
+    versal.textContent = z ? 'wir freuen uns auf ' + (allein ? 'dich' : 'euch') : 'dass ihr nicht dabei sein könnt';
     titel.append(zier, versal);
     $('dankeText').textContent = z
-      ? 'Eure Zusage ist bei uns angekommen. Wir können es kaum erwarten, diesen Tag mit euch zu feiern.'
+      ? (allein ? 'Deine' : 'Eure') + ' Zusage ist bei uns angekommen. Wir können es kaum erwarten, diesen Tag mit ' + (allein ? 'dir' : 'euch') + ' zu feiern.'
       : 'Danke, dass ihr Bescheid gegeben habt. Wir denken an euch und stoßen auf euch an.';
+    $('dankeHinweis').textContent = allein
+      ? 'Hat sich bei dir etwas geändert? Dann sag uns einfach direkt Bescheid.'
+      : 'Hat sich bei euch etwas geändert? Dann sagt uns einfach direkt Bescheid.';
+    if (allein) $('fusszeile').textContent = $('fusszeile').textContent.replace('Meldet euch', 'Melde dich');
     const dl = $('dankeDaten');
     dl.textContent = '';
     const zeile = (k, v) => {
@@ -985,6 +1021,7 @@ const CONFIG = Object.assign({
     $('intro').hidden = true;
     $('vorschau').hidden = true;
     $('danke').hidden = false;
+    passeWoerterAn();
     if (!still) {
       $('dankeTitel').focus({ preventScroll: true });
       $('danke').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1004,8 +1041,34 @@ const CONFIG = Object.assign({
     trauung: 'TRAUUNG\n13:00 Uhr\nSpitalkirche Heilig Geist\nHauptplatz 34\n85276 Pfaffenhofen',
     feier: 'FEIER\nSektempfang gegen 14:30 Uhr\nHofgut Edenholzhausen\nEdenholzhausen 1\n85247 Schwabhausen',
     shuttle: 'SHUTTLEBUS\nHinfahrt direkt nach der Trauung\nRückfahrt um 0:30 Uhr zum Hauptplatz',
-    gruss: 'Wir freuen uns auf euch!\nFelicitas & Christian'
+    gruss: 'Wir freuen uns auf euch!\nFelicitas & Christian',
+    grussAllein: 'Wir freuen uns auf dich!\nFelicitas & Christian'
   };
+  // Am iPhone und am Android-Handy nur der passende Knopf, damit niemand wissen muss, was für ein Handy er hat.
+  // „Anderer Kalender“ zeigt wieder beide.
+  (function kalenderKnopf() {
+    const ua = navigator.userAgent;
+    const apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const android = /Android/.test(ua);
+    if (!apple && !android) return;
+    const [ics, google] = [$('kalIcs'), $('kalGoogle')];
+    const [zeigen, weg] = apple ? [ics, google] : [google, ics];
+    const text = (a, titel, unten) => { a.querySelector('.k-titel').textContent = titel; a.querySelector('.k-sub').textContent = unten; };
+    text(zeigen, 'Termin eintragen', apple ? 'iPhone-Kalender' : 'Google Kalender');
+    weg.hidden = true;
+    zeigen.parentElement.classList.add('eins');
+    $('kalAndere').hidden = false;
+    $('kalAndere').addEventListener('click', () => {
+      if (apple) text(ics, 'iPhone', '&\u00a0Outlook'); else text(ics, 'Samsung', '&\u00a0Outlook');
+      text(google, apple ? 'Google' : 'Android', apple ? 'Kalender' : 'Google');
+      weg.hidden = false;
+      zeigen.parentElement.classList.remove('eins');
+      $('kalAndere').hidden = true;
+      ics.focus({ preventScroll: true });
+      passeWoerterAn();
+    });
+  })();
+
   // Unten in den Notizen steht, was der Gast geantwortet hat. Für iPhone und Outlook liegt dafür je Antwort
   // eine fertige Datei im Ordner kalender (iPhones nehmen im Browser erzeugte Kalenderdateien nicht zuverlässig an).
   function setzeKalender(d) {
@@ -1017,10 +1080,10 @@ const CONFIG = Object.assign({
     const teile = [KALENDER.trauung, KALENDER.feier];
     if (!passt || b) teile.push(KALENDER.shuttle);
     if (passt) {
-      teile.push('EURE RÜCKMELDUNG\nZusage für ' + personenText(p) + '\n' +
+      teile.push((p === 1 ? 'DEINE' : 'EURE') + ' RÜCKMELDUNG\nZusage für ' + personenText(p) + '\n' +
         (!b ? 'Ohne Shuttlebus' : b === 1 ? '1 Platz im Shuttlebus' : b + ' Plätze im Shuttlebus'));
     }
-    const kalenderText = teile.concat(KALENDER.gruss).join('\n\n');
+    const kalenderText = teile.concat(passt && p === 1 ? KALENDER.grussAllein : KALENDER.gruss).join('\n\n');
     $('kalGoogle').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
       action: 'TEMPLATE', text: KALENDER.titel, dates: KALENDER.von + '/' + KALENDER.bis,
       details: kalenderText, location: KALENDER.ort, ctz: 'Europe/Berlin'
