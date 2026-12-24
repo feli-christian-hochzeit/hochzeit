@@ -865,8 +865,17 @@ const CONFIG = Object.assign({
   // Wer selbst auf Plus oder Minus tippt, dessen Zahl bleibt.
   function personenAusName() {
     if (personenManuell) return;
-    const und = ($('name').value.match(/\s(und|u\.|&|\+)\s+\S/gi) || []).length;
-    if (werte.personen !== und + 1) stelle('personen', und + 1);
+    const n = zaehleNamen($('name').value);
+    if (werte.personen !== n) stelle('personen', n);
+  }
+  // Trennt bei Komma, „und“, „mit“, „&“ und „+“: „Anna, Max und Lena“ = 3, „Anna +1“ = 2, „Anna und 2 Kinder“ = 3
+  function zaehleNamen(text) {
+    const fest = text.match(/(?:^|[^\d])(\d{1,2})\s*pers/i); // „Familie Huber, 4 Personen“
+    if (fest && +fest[1]) return +fest[1];
+    return text.split(/[,;&+]|\s(?:und|u\.|mit)\s/i)
+      .map((t) => t.trim())
+      .filter((t) => /[^\s.\-]/.test(t) && !/^geb(\.|oren)/i.test(t))
+      .reduce((summe, t) => { const z = t.match(/^(\d{1,2})(?!\d)/); return summe + (z && +z[1] >= 1 && +z[1] <= 12 ? +z[1] : 1); }, 0) || 1;
   }
   // Zwei lange Namen sollen ganz zu sehen sein. Nie unter 16 px, sonst zoomt das iPhone beim Antippen hinein
   function passeNameAn() {
