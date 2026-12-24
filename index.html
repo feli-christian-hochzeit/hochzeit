@@ -892,6 +892,20 @@ const CONFIG = Object.assign({
     return true;
   }
 
+  // Kennung für diese Antwort: bleibt gleich, bis das Senden geklappt hat. So erkennt das Script ein „noch einmal senden“
+  // sicher als dieselbe Antwort und verwechselt sie nie mit anderen Gästen gleichen Namens.
+  const KENNUNG = 'rsvp-kennung-v1';
+  let kennungWert = '';
+  function kennung() {
+    if (kennungWert) return kennungWert;
+    try { kennungWert = localStorage.getItem(KENNUNG) || ''; } catch (_) {}
+    if (!kennungWert) {
+      kennungWert = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem(KENNUNG, kennungWert); } catch (_) {}
+    }
+    return kennungWert;
+  }
+
   function daten() {
     const z = antwort() === 'zusage';
     const mitBus = z && CONFIG.bus && bus() === 'ja';
@@ -903,7 +917,8 @@ const CONFIG = Object.assign({
       busPlaetze: mitBus ? werte.busPlaetze : 0,
       kontakt: z ? nummer($('kontakt').value) : '',
       nachricht: $('nachricht').value.trim(),
-      website: $('leer').value
+      website: $('leer').value,
+      kennung: kennung()
     };
   }
 
@@ -1035,6 +1050,8 @@ const CONFIG = Object.assign({
     try {
       const r = await senden(d);
       if (echt) {
+        kennungWert = '';
+        try { localStorage.removeItem(KENNUNG); } catch (_) {}
         try { localStorage.setItem(SPEICHER, JSON.stringify({ d, wann: heute() })); } catch (_) {}
       }
       zeigeDanke(d, r.vorschau ? 'Vorschau, nicht gespeichert' : heute(), false);
