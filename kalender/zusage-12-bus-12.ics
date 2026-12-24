@@ -22,19 +22,19 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:hochzeit-20270724@feli-christian-hochzeit.github.io
-DTSTAMP:20261223T162000Z
-SEQUENCE:3
+DTSTAMP:20261224T083500Z
+SEQUENCE:4
 DTSTART;TZID=Europe/Berlin:20270724T130000
 DTEND;TZID=Europe/Berlin:20270725T003000
 SUMMARY:Hochzeit Felicitas & Christian
 LOCATION:Spitalkirche Heilig Geist\, Hauptplatz 34\, 85276 Pfaffenhofen a. 
  d. Ilm
-DESCRIPTION:13:00 Uhr Trauung in der Spitalkirche Heilig Geist\, Hauptplatz
-  34\, 85276 Pfaffenhofen a. d. Ilm\nGegen 14:30 Uhr Sektempfang und Feier 
- im Hofgut Edenholzhausen\, Edenholzhausen 1\, 85247 Schwabhausen\nShuttleb
- us: Hinfahrt direkt nach der Trauung von der Spitalkirche zum Hofgut\, Rü
- ckfahrt um 0:30 Uhr zum Hauptplatz Pfaffenhofen\n\nEure Rückmeldung:\nZus
- age für 12 Personen\nShuttlebus: 12 Plätze
+DESCRIPTION:TRAUUNG\n13:00 Uhr\nSpitalkirche Heilig Geist\nHauptplatz 34\n8
+ 5276 Pfaffenhofen\n\nFEIER\nSektempfang gegen 14:30 Uhr\nHofgut Edenholzha
+ usen\nEdenholzhausen 1\n85247 Schwabhausen\n\nSHUTTLEBUS\nHinfahrt direkt 
+ nach der Trauung\nRückfahrt um 0:30 Uhr zum Hauptplatz\n\nEURE RÜCKMELDU
+ NG\nZusage für 12 Personen\n12 Plätze im Shuttlebus\n\nWir freuen uns au
+ f euch!\nFelicitas & Christian
 TRANSP:OPAQUE
 END:VEVENT
 END:VCALENDAR

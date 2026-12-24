@@ -117,8 +117,8 @@ p { margin: 0; }
   line-height: .9;
   letter-spacing: 0;
   text-transform: none;
-  margin-block: .08em .04em;
-  padding-inline: .12em;
+  padding: .15em .3em; /* wie bei .zier: sonst fehlt die Spitze vom d */
+  margin-block: -.07em -.11em;
 }
 .anlass {
   display: flex;
@@ -381,7 +381,9 @@ textarea {
 .danke .zweig { margin: 0 0 .2rem; }
 .danke h2 { margin: 0; display: grid; justify-items: center; gap: .35rem; font-weight: 500; color: var(--caramel-hell); }
 .danke h2:focus { outline: none; }
-.danke .zier { font-family: var(--f-script); font-weight: 400; font-size: clamp(3.4rem, 15vw, 4.4rem); line-height: .9; }
+.danke .zier { font-family: var(--f-script); font-weight: 400; font-size: clamp(3.4rem, 15vw, 4.4rem); line-height: .9;
+  /* Innenabstand, damit die Goldfolie die Schwünge der Schreibschrift nicht abschneidet; der Außenabstand gleicht ihn aus */
+  padding: .15em .25em; margin: -.15em -.25em; }
 .danke .versal { font-size: .92rem; font-weight: 600; letter-spacing: .24em; padding-left: .24em; text-transform: uppercase; color: var(--caramel); text-wrap: balance; }
 .danke p { max-width: 24rem; text-wrap: pretty; text-wrap: balance; }
 .zusammenfassung {
@@ -976,9 +978,10 @@ const CONFIG = Object.assign({
     von: '20270724T110000Z',
     bis: '20270724T223000Z',
     ort: 'Spitalkirche Heilig Geist, Hauptplatz 34, 85276 Pfaffenhofen a. d. Ilm',
-    text: '13:00 Uhr Trauung in der Spitalkirche Heilig Geist, Hauptplatz 34, 85276 Pfaffenhofen a. d. Ilm\n' +
-      'Gegen 14:30 Uhr Sektempfang und Feier im Hofgut Edenholzhausen, Edenholzhausen 1, 85247 Schwabhausen\n' +
-      'Shuttlebus: Hinfahrt direkt nach der Trauung von der Spitalkirche zum Hofgut, Rückfahrt um 0:30 Uhr zum Hauptplatz Pfaffenhofen'
+    trauung: 'TRAUUNG\n13:00 Uhr\nSpitalkirche Heilig Geist\nHauptplatz 34\n85276 Pfaffenhofen',
+    feier: 'FEIER\nSektempfang gegen 14:30 Uhr\nHofgut Edenholzhausen\nEdenholzhausen 1\n85247 Schwabhausen',
+    shuttle: 'SHUTTLEBUS\nHinfahrt direkt nach der Trauung\nRückfahrt um 0:30 Uhr zum Hauptplatz',
+    gruss: 'Wir freuen uns auf euch!\nFelicitas & Christian'
   };
   // Unten in den Notizen steht, was der Gast geantwortet hat. Für iPhone und Outlook liegt dafür je Antwort
   // eine fertige Datei im Ordner kalender (iPhones nehmen im Browser erzeugte Kalenderdateien nicht zuverlässig an).
@@ -987,13 +990,17 @@ const CONFIG = Object.assign({
     const b = d.bus === 'ja' ? Number(d.busPlaetze) : 0;
     const passt = CONFIG.bus && Number.isInteger(p) && p >= 1 && p <= 12 && Number.isInteger(b) && b >= 0 && b <= p;
     $('kalIcs').href = passt ? 'kalender/zusage-' + p + '-bus-' + (b || 'nein') + '.ics' : 'hochzeit.ics';
-    const kalenderAntwort = passt
-      ? '\n\nEure Rückmeldung:\nZusage für ' + personenText(p) +
-        '\nShuttlebus: ' + (!b ? 'nein, ihr reist selbst an' : b === 1 ? '1 Platz' : b + ' Plätze')
-      : '';
+    // Wer nicht mit dem Bus fährt, bekommt den Abschnitt SHUTTLEBUS nicht
+    const teile = [KALENDER.trauung, KALENDER.feier];
+    if (!passt || b) teile.push(KALENDER.shuttle);
+    if (passt) {
+      teile.push('EURE RÜCKMELDUNG\nZusage für ' + personenText(p) + '\n' +
+        (!b ? 'Ohne Shuttlebus' : b === 1 ? '1 Platz im Shuttlebus' : b + ' Plätze im Shuttlebus'));
+    }
+    const kalenderText = teile.concat(KALENDER.gruss).join('\n\n');
     $('kalGoogle').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
       action: 'TEMPLATE', text: KALENDER.titel, dates: KALENDER.von + '/' + KALENDER.bis,
-      details: KALENDER.text + kalenderAntwort, location: KALENDER.ort, ctz: 'Europe/Berlin'
+      details: kalenderText, location: KALENDER.ort, ctz: 'Europe/Berlin'
     }).toString();
   }
 
