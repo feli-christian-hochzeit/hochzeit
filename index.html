@@ -96,7 +96,7 @@ p { margin: 0; }
 .orn { fill: none; stroke: currentColor; stroke-width: .8; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
 /* Kopf ganz oben: Namen, Anlass und Datum wie auf der Einladung, direkt auf dem Grund */
-.kopf { display: grid; justify-items: center; text-align: center; padding: .5rem 0 .1rem; }
+.kopf { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: .5rem 0 .1rem; }
 .paar {
   margin: 0;
   display: grid;
@@ -123,6 +123,7 @@ p { margin: 0; }
 }
 .anlass {
   display: flex;
+  max-width: 100%;
   align-items: center;
   gap: 1rem;
   margin-top: 1.05rem;
@@ -427,6 +428,11 @@ textarea {
   transition: border-color .15s ease, background-color .15s ease;
 }
 .kal[hidden] { display: none; }
+.kal-weiter { justify-self: stretch; width: 100%; font: inherit; cursor: pointer; }
+/* Fenster beim Partner (?termin=2-2): Ablauf statt der Zusammenfassung */
+.ablauf { justify-self: stretch; display: grid; gap: 1.15rem; margin: 0; padding: 1.15rem 0; border-block: 1px solid var(--linie); text-align: center; }
+.ablauf dt { font-weight: 600; font-size: .8rem; letter-spacing: .24em; padding-left: .24em; text-transform: uppercase; color: var(--caramel); }
+.ablauf dd { margin: .2rem 0 0; font-size: 1.2rem; line-height: 1.35; color: var(--ink); white-space: pre-line; overflow-wrap: break-word; }
 .kal-knoepfe.eins { grid-template-columns: minmax(0, 1fr); }
 .kal-andere { min-height: 2.75rem; padding: 0 1rem; border: 0; background: none; color: var(--caramel); font: italic 1.1rem/1.2 var(--f-serif); text-decoration: underline; text-decoration-color: var(--sand); text-decoration-thickness: 1px; text-underline-offset: .3em; cursor: pointer; }
 .kal-andere:focus-visible { outline: 2px solid var(--caramel); outline-offset: 0; }
@@ -663,6 +669,7 @@ footer p { font-style: italic; color: var(--caramel); font-size: 1.2rem; }
             <a class="kal" id="kalGoogle" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span class="k-titel">Android</span><span class="k-sub">Google</span></a>
           </div>
           <button type="button" class="kal-andere" id="kalAndere" hidden>Anderer Kalender</button>
+          <button type="button" class="kal kal-weiter" id="kalWeiter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3.5M8 7l4-3.8L16 7"/><path d="M7.5 10.5H5.5v10h13v-10h-2"/></svg><span class="k-titel">Termin weiterschicken</span><span class="k-sub" aria-live="polite">An Partner oder Familie</span></button>
         </div>
         <p class="hilfe" id="dankeHinweis">Hat sich bei euch etwas geändert? Dann sagt uns einfach direkt Bescheid.</p>
       </section>
@@ -1078,6 +1085,46 @@ const CONFIG = Object.assign({
     });
   })();
 
+  // „Termin weiterschicken“: Oft antwortet einer für beide, und am iPhone lässt sich ein Termin nicht teilen.
+  // Verschickt wird deshalb ein Link (?termin=Personen-Busplätze, ohne Namen). Am Handy über das Teilen-Menü,
+  // sonst wird der Link kopiert.
+  let weiterLink = '';
+  $('kalWeiter').addEventListener('click', async () => {
+    const text = 'Hochzeit ' + CONFIG.paar + ' am ' + CONFIG.datum + '. Hier kannst du dir den Termin in deinen Kalender eintragen:';
+    const amHandy = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+    if (amHandy && navigator.share) {
+      try { await navigator.share({ text, url: weiterLink }); return; }
+      catch (err) { if (err && err.name === 'AbortError') return; } // Teilen-Menü wieder geschlossen
+    }
+    try {
+      await navigator.clipboard.writeText(text + ' ' + weiterLink);
+      $('kalWeiter').querySelector('.k-sub').textContent = 'Link ist kopiert';
+      passeWoerterAn();
+    } catch (_) { window.prompt('Diesen Link könnt ihr kopieren und verschicken:', weiterLink); }
+  });
+
+  // Das sieht der Partner, wenn er den Link öffnet: nur den Termin, kein Formular. Gespeichert oder gesendet wird nichts.
+  function zeigeTermin(p, b) {
+    const neu = (art, text, klasse) => { const el = document.createElement(art); el.textContent = text; if (klasse) el.className = klasse; return el; };
+    $('dankeTitel').textContent = '';
+    $('dankeTitel').append(neu('span', 'Wunderbar', 'zier'), neu('span', 'wir freuen uns auf euch', 'versal'));
+    $('dankeText').textContent = 'Eure Zusage ist schon bei uns angekommen. Du musst nichts mehr ausfüllen, nur noch den Termin eintragen.';
+    const t = KALENDER.trauung.split('\n');
+    const f = KALENDER.feier.split('\n');
+    const punkte = [['Trauung', t[1] + '\n' + t[2] + ', ' + t[4].replace(/^\d+\s*/, '')], ['Feier', f[1] + '\n' + f[2]]];
+    if (b) punkte.push(['Shuttlebus', (b === 1 ? '1 Platz' : b + ' Plätze') + ' für euch reserviert']);
+    const dl = $('dankeDaten');
+    dl.className = 'ablauf';
+    dl.textContent = '';
+    punkte.forEach(([k, v]) => { const d = document.createElement('div'); d.append(neu('dt', k), neu('dd', v)); dl.append(d); });
+    setzeKalender({ personen: p, bus: b ? 'ja' : 'nein', busPlaetze: b });
+    $('kalWeiter').hidden = true;
+    $('kalender').hidden = false;
+    ['rsvp', 'intro', 'vorschau'].forEach((id) => { $(id).hidden = true; });
+    $('danke').hidden = false;
+    passeWoerterAn();
+  }
+
   // Unten in den Notizen steht, was der Gast geantwortet hat. Für iPhone und Outlook liegt dafür je Antwort
   // eine fertige Datei im Ordner kalender (iPhones nehmen im Browser erzeugte Kalenderdateien nicht zuverlässig an).
   function setzeKalender(d) {
@@ -1085,6 +1132,9 @@ const CONFIG = Object.assign({
     const b = d.bus === 'ja' ? Number(d.busPlaetze) : 0;
     const passt = CONFIG.bus && Number.isInteger(p) && p >= 1 && p <= 12 && Number.isInteger(b) && b >= 0 && b <= p;
     $('kalIcs').href = passt ? 'kalender/zusage-' + p + '-bus-' + (b || 'nein') + '.ics' : 'hochzeit.ics';
+    // „Termin weiterschicken“ gibt es ab zwei Personen
+    weiterLink = passt && p > 1 ? location.origin + location.pathname.replace(/index\.html$/, '') + '?termin=' + p + '-' + b : '';
+    $('kalWeiter').hidden = !weiterLink;
     // Wer nicht mit dem Bus fährt, bekommt den Abschnitt SHUTTLEBUS nicht
     const teile = [KALENDER.trauung, KALENDER.feier];
     if (!passt || b) teile.push(KALENDER.shuttle);
@@ -1148,7 +1198,9 @@ const CONFIG = Object.assign({
   } catch (_) {}
   let frueher = null;
   try { frueher = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); } catch (_) {}
-  if (frueher && frueher.d && frueher.d.name) zeigeDanke(frueher.d, frueher.wann, true);
+  const termin = (location.search.match(/[?&]termin=(\d{1,2})-(\d{1,2})(?:&|$)/) || []).slice(1).map(Number);
+  if (CONFIG.bus && termin[0] > 1 && termin[0] <= 12 && termin[1] <= termin[0]) zeigeTermin(termin[0], termin[1]);
+  else if (frueher && frueher.d && frueher.d.name) zeigeDanke(frueher.d, frueher.wann, true);
 
   sichtbarkeit();
   zeichne();
